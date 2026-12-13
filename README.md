@@ -260,11 +260,10 @@ GENAI_virtual-tryon-diffusion/
 ├── assets/                    ← pictures and the demo video used in this README
 ├── notebooks/                 ← the Kaggle notebooks, one per day (run these)
 │   ├── day1_kaggle.ipynb                       setup, baseline, overfit + speed tests
-│   ├── day1_colab_setup_and_baseline.ipynb     the first (Colab) version of Day 1
 │   ├── day2_kaggle_training.ipynb              training (saved with its outputs)
 │   ├── day3_kaggle_eval.ipynb                  scoring: SSIM, LPIPS, FID, KID
 │   ├── day3_kaggle_demo.ipynb                  Gradio try-on app
-│   └── day4_text_to_garment_demo.ipynb         Gradio app + SDXL-Turbo designer
+│   └── day3_text_to_garment_demo.ipynb         Gradio app + SDXL-Turbo designer
 ├── src/                       ← the Python files the notebooks write and use
 │   ├── vton_core.py           dataset, masks, model setup, try-on sampler, loss
 │   ├── train.py               training script (1 or 2 GPUs, resumable)

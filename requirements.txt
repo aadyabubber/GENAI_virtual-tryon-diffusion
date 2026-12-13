@@ -1,0 +1,9 @@
+# Versions used in this project (Kaggle notebooks, Python 3.12).
+# PyTorch is the version preinstalled on Kaggle; the Hugging Face Space uses torch==2.13.0.
+diffusers==0.43.0
+accelerate==1.16.0
+safetensors==0.8.0
+transformers==5.24.1
+torchmetrics==1.9.0
+torch-fidelity==0.4.0
+gradio==6.33.0

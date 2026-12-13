@@ -1,0 +1,143 @@
+Disabling torchao because diffusers requires `torchao>=0.15.0` but found version 0.10.0. Upgrade it with `pip install -U 'torchao>=0.15.0'`.
+/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+An error occurred while trying to fetch stable-diffusion-v1-5/stable-diffusion-inpainting: stable-diffusion-v1-5/stable-diffusion-inpainting does not appear to have a file named diffusion_pytorch_model.safetensors.
+Defaulting to unsafe serialization. Pass `allow_pickle=False` to raise an error instead.
+loaded /root/.cache/huggingface/hub/models--zhengchong--CatVTON/snapshots/2969fcf85fe62f2036605716f0b56f0b81d01d79/vitonhd-16k-512/attention/model.safetensors: 80/80 tensors match the file (model has 80 trainable tensors)
+start: official CatVTON weights
+loaded /root/.cache/huggingface/hub/models--zhengchong--CatVTON/snapshots/2969fcf85fe62f2036605716f0b56f0b81d01d79/vitonhd-16k-512/attention/model.safetensors: 80/80 tensors match the file (model has 80 trainable tensors)
+run 'safety': 2 GPU(s) x batch 4 = 8 images per step, lr 1e-05, up to 1000 steps or 0.7 h
+eval loss at start: 0.0896
+/usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+step     50 | loss 0.0286 | 3.47 s/step | 0.05 h
+step    100 | loss 0.0293 | 3.43 s/step | 0.10 h
+step    150 | loss 0.0200 | 3.42 s/step | 0.14 h
+step    200 | loss 0.0260 | 3.41 s/step | 0.19 h
+step    250 | loss 0.0234 | 3.40 s/step | 0.24 h
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/kaggle/working/vton_project/train.py", line 156, in <module>
+[rank0]:     e = V.eval_loss(eval_batch, vae, unet, train_sched, DEVICE, DTYPE)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+[rank0]:     return func(*args, **kwargs)
+[rank0]:   File "/kaggle/working/vton_project/vton_core.py", line 244, in eval_loss
+[rank0]:     out.append(training_loss(batch, vae, unet, sched, device, cond_drop=0, t=t, seed=1234 + i, masked_only=True).item())
+[rank0]:                ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/kaggle/working/vton_project/vton_core.py", line 184, in training_loss
+[rank0]:     target_person = encode(vae, person).float()
+[rank0]:                     ~~~~~~^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+[rank0]:     return func(*args, **kwargs)
+[rank0]:   File "/kaggle/working/vton_project/vton_core.py", line 165, in encode
+[rank0]:     return vae.encode(x.to(vae.dtype)).latent_dist.sample() * vae.config.scaling_factor
+[rank0]:            ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/diffusers/utils/accelerate_utils.py", line 40, in wrapper
+[rank0]:     return method(self, *args, **kwargs)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/diffusers/models/autoencoders/autoencoder_kl.py", line 190, in encode
+[rank0]:     h = self._encode(x)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/diffusers/models/autoencoders/autoencoder_kl.py", line 164, in _encode
+[rank0]:     enc = self.encoder(x)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/diffusers/models/autoencoders/vae.py", line 170, in forward
+[rank0]:     sample = down_block(sample)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/diffusers/models/unets/unet_2d_blocks.py", line 1442, in forward
+[rank0]:     hidden_states = resnet(hidden_states, temb=None)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/diffusers/models/resnet.py", line 375, in forward
+[rank0]:     output_tensor = (input_tensor + hidden_states) / self.output_scale_factor
+[rank0]:                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~
+[rank0]: torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.50 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.23 GiB is free. Including non-PyTorch memory, this process has 13.33 GiB memory in use. Of the allocated memory 10.23 GiB is allocated by PyTorch, and 2.86 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+W1211 02:04:42.438000 224 torch/distributed/elastic/multiprocessing/api.py:1012] Sending process 230 closing signal SIGTERM
+E1211 02:04:42.441000 224 torch/distributed/elastic/multiprocessing/api.py:986] failed (exitcode: 1) local_rank: 0 (pid: 229) of binary: /usr/bin/python3
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/usr/local/lib/python3.13/dist-packages/torch/distributed/run.py", line 994, in <module>
+    main()
+    ~~~~^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 362, in wrapper
+    return f(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/torch/distributed/run.py", line 990, in main
+    run(args)
+    ~~~^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/distributed/run.py", line 981, in run
+    elastic_launch(
+    ~~~~~~~~~~~~~~~
+        config=config,
+        ~~~~~~~~~~~~~~
+        entrypoint=cmd,
+        ~~~~~~~~~~~~~~~
+    )(*cmd_args)
+    ~^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/distributed/launcher/api.py", line 170, in __call__
+    return launch_agent(self._config, self._entrypoint, list(args))
+  File "/usr/local/lib/python3.13/dist-packages/torch/distributed/launcher/api.py", line 317, in launch_agent
+    raise ChildFailedError(
+    ...<2 lines>...
+    )
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+/kaggle/working/vton_project/train.py FAILED
+------------------------------------------------------------
+Failures:
+[1]:
+  time      : 2026-12-11_02:04:42
+  host      : 6e85caf6e849
+  rank      : 1 (local_rank: 1)
+  exitcode  : -15 (pid: 230)
+  error_file: <N/A>
+  traceback : Signal 15 (SIGTERM) received by PID 230
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-12-11_02:04:42
+  host      : 6e85caf6e849
+  rank      : 0 (local_rank: 0)
+  exitcode  : 1 (pid: 229)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+============================================================
+Disabling torchao because diffusers requires `torchao>=0.15.0` but found version 0.10.0. Upgrade it with `pip install -U 'torchao>=0.15.0'`.
+/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+An error occurred while trying to fetch stable-diffusion-v1-5/stable-diffusion-inpainting: stable-diffusion-v1-5/stable-diffusion-inpainting does not appear to have a file named diffusion_pytorch_model.safetensors.
+Defaulting to unsafe serialization. Pass `allow_pickle=False` to raise an error instead.
+loaded /root/.cache/huggingface/hub/models--zhengchong--CatVTON/snapshots/2969fcf85fe62f2036605716f0b56f0b81d01d79/vitonhd-16k-512/attention/model.safetensors: 80/80 tensors match the file (model has 80 trainable tensors)
+start: official CatVTON weights
+run 'safety': 1 GPU(s) x batch 4 = 4 images per step, lr 1e-05, up to 1000 steps or 0.7 h
+eval loss at start: 0.0896
+step     50 | loss 0.0283 | 3.30 s/step | 0.05 h
+step    100 | loss 0.0291 | 3.27 s/step | 0.09 h
+step    150 | loss 0.0205 | 3.26 s/step | 0.14 h
+step    200 | loss 0.0251 | 3.26 s/step | 0.18 h
+step    250 | loss 0.0217 | 3.26 s/step | 0.23 h
+   eval loss 0.0893
+step    300 | loss 0.0231 | 3.54 s/step | 0.29 h
+step    350 | loss 0.0279 | 3.50 s/step | 0.34 h
+step    400 | loss 0.0294 | 3.47 s/step | 0.39 h
+step    450 | loss 0.0242 | 3.44 s/step | 0.43 h
+step    500 | loss 0.0290 | 3.42 s/step | 0.48 h
+   eval loss 0.0892
+step    550 | loss 0.0280 | 3.66 s/step | 0.56 h
+step    600 | loss 0.0290 | 3.62 s/step | 0.60 h
+step    650 | loss 0.0203 | 3.59 s/step | 0.65 h
+   eval loss 0.0891
+FINISHED 'safety': 674 steps, 2,696 images, 0.67 h

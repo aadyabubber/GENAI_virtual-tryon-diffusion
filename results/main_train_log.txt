@@ -1,0 +1,288 @@
+Disabling torchao because diffusers requires `torchao>=0.15.0` but found version 0.10.0. Upgrade it with `pip install -U 'torchao>=0.15.0'`.
+/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+An error occurred while trying to fetch stable-diffusion-v1-5/stable-diffusion-inpainting: stable-diffusion-v1-5/stable-diffusion-inpainting does not appear to have a file named diffusion_pytorch_model.safetensors.
+Defaulting to unsafe serialization. Pass `allow_pickle=False` to raise an error instead.
+start: plain Stable Diffusion inpainting (attention not trained for try-on yet)
+run 'main': 2 GPU(s) x batch 4 = 8 images per step, lr 3e-05, up to 10000 steps or 7.0 h
+eval loss at start: 0.1279
+/usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+step     50 | loss 0.0576 | 3.41 s/step | 0.05 h
+step    100 | loss 0.0437 | 3.39 s/step | 0.09 h
+step    150 | loss 0.0275 | 3.40 s/step | 0.14 h
+step    200 | loss 0.0329 | 3.40 s/step | 0.19 h
+step    250 | loss 0.0281 | 3.40 s/step | 0.24 h
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/kaggle/working/vton_project/train.py", line 156, in <module>
+[rank0]:     e = V.eval_loss(eval_batch, vae, unet, train_sched, DEVICE, DTYPE)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+[rank0]:     return func(*args, **kwargs)
+[rank0]:   File "/kaggle/working/vton_project/vton_core.py", line 244, in eval_loss
+[rank0]:     out.append(training_loss(batch, vae, unet, sched, device, cond_drop=0, t=t, seed=1234 + i, masked_only=True).item())
+[rank0]:                ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/kaggle/working/vton_project/vton_core.py", line 184, in training_loss
+[rank0]:     target_person = encode(vae, person).float()
+[rank0]:                     ~~~~~~^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+[rank0]:     return func(*args, **kwargs)
+[rank0]:   File "/kaggle/working/vton_project/vton_core.py", line 165, in encode
+[rank0]:     return vae.encode(x.to(vae.dtype)).latent_dist.sample() * vae.config.scaling_factor
+[rank0]:            ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/diffusers/utils/accelerate_utils.py", line 40, in wrapper
+[rank0]:     return method(self, *args, **kwargs)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/diffusers/models/autoencoders/autoencoder_kl.py", line 190, in encode
+[rank0]:     h = self._encode(x)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/diffusers/models/autoencoders/autoencoder_kl.py", line 164, in _encode
+[rank0]:     enc = self.encoder(x)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/diffusers/models/autoencoders/vae.py", line 170, in forward
+[rank0]:     sample = down_block(sample)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/diffusers/models/unets/unet_2d_blocks.py", line 1442, in forward
+[rank0]:     hidden_states = resnet(hidden_states, temb=None)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:   File "/usr/local/lib/python3.13/dist-packages/diffusers/models/resnet.py", line 375, in forward
+[rank0]:     output_tensor = (input_tensor + hidden_states) / self.output_scale_factor
+[rank0]:                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~
+[rank0]: torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.50 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.25 GiB is free. Including non-PyTorch memory, this process has 13.31 GiB memory in use. Of the allocated memory 10.23 GiB is allocated by PyTorch, and 2.84 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+W1211 03:07:12.433000 317 torch/distributed/elastic/multiprocessing/api.py:1012] Sending process 323 closing signal SIGTERM
+E1211 03:07:12.436000 317 torch/distributed/elastic/multiprocessing/api.py:986] failed (exitcode: 1) local_rank: 0 (pid: 322) of binary: /usr/bin/python3
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/usr/local/lib/python3.13/dist-packages/torch/distributed/run.py", line 994, in <module>
+    main()
+    ~~~~^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 362, in wrapper
+    return f(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/torch/distributed/run.py", line 990, in main
+    run(args)
+    ~~~^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/distributed/run.py", line 981, in run
+    elastic_launch(
+    ~~~~~~~~~~~~~~~
+        config=config,
+        ~~~~~~~~~~~~~~
+        entrypoint=cmd,
+        ~~~~~~~~~~~~~~~
+    )(*cmd_args)
+    ~^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/distributed/launcher/api.py", line 170, in __call__
+    return launch_agent(self._config, self._entrypoint, list(args))
+  File "/usr/local/lib/python3.13/dist-packages/torch/distributed/launcher/api.py", line 317, in launch_agent
+    raise ChildFailedError(
+    ...<2 lines>...
+    )
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+/kaggle/working/vton_project/train.py FAILED
+------------------------------------------------------------
+Failures:
+[1]:
+  time      : 2026-12-11_03:07:12
+  host      : 6e85caf6e849
+  rank      : 1 (local_rank: 1)
+  exitcode  : -15 (pid: 323)
+  error_file: <N/A>
+  traceback : Signal 15 (SIGTERM) received by PID 323
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-12-11_03:07:12
+  host      : 6e85caf6e849
+  rank      : 0 (local_rank: 0)
+  exitcode  : 1 (pid: 322)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+============================================================
+Disabling torchao because diffusers requires `torchao>=0.15.0` but found version 0.10.0. Upgrade it with `pip install -U 'torchao>=0.15.0'`.
+/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+An error occurred while trying to fetch stable-diffusion-v1-5/stable-diffusion-inpainting: stable-diffusion-v1-5/stable-diffusion-inpainting does not appear to have a file named diffusion_pytorch_model.safetensors.
+Defaulting to unsafe serialization. Pass `allow_pickle=False` to raise an error instead.
+start: plain Stable Diffusion inpainting (attention not trained for try-on yet)
+run 'main': 1 GPU(s) x batch 4 = 4 images per step, lr 3e-05, up to 10000 steps or 7.0 h
+eval loss at start: 0.1279
+step     50 | loss 0.0572 | 3.32 s/step | 0.05 h
+step    100 | loss 0.0472 | 3.29 s/step | 0.09 h
+step    150 | loss 0.0299 | 3.28 s/step | 0.14 h
+step    200 | loss 0.0332 | 3.28 s/step | 0.18 h
+step    250 | loss 0.0268 | 3.27 s/step | 0.23 h
+   eval loss 0.1014
+step    300 | loss 0.0277 | 3.55 s/step | 0.30 h
+step    350 | loss 0.0329 | 3.51 s/step | 0.34 h
+step    400 | loss 0.0340 | 3.48 s/step | 0.39 h
+step    450 | loss 0.0275 | 3.45 s/step | 0.43 h
+step    500 | loss 0.0327 | 3.43 s/step | 0.48 h
+   eval loss 0.0964
+step    550 | loss 0.0313 | 3.66 s/step | 0.56 h
+step    600 | loss 0.0320 | 3.63 s/step | 0.61 h
+step    650 | loss 0.0224 | 3.60 s/step | 0.65 h
+step    700 | loss 0.0296 | 3.58 s/step | 0.70 h
+step    750 | loss 0.0240 | 3.55 s/step | 0.74 h
+   eval loss 0.0949
+step    800 | loss 0.0263 | 3.64 s/step | 0.81 h
+step    850 | loss 0.0291 | 3.62 s/step | 0.85 h
+step    900 | loss 0.0337 | 3.60 s/step | 0.90 h
+step    950 | loss 0.0272 | 3.58 s/step | 0.94 h
+step   1000 | loss 0.0294 | 3.56 s/step | 0.99 h
+   eval loss 0.0939
+step   1050 | loss 0.0300 | 3.68 s/step | 1.07 h
+step   1100 | loss 0.0316 | 3.66 s/step | 1.12 h
+step   1150 | loss 0.0209 | 3.64 s/step | 1.16 h
+step   1200 | loss 0.0288 | 3.63 s/step | 1.21 h
+step   1250 | loss 0.0237 | 3.61 s/step | 1.25 h
+   eval loss 0.0935
+step   1300 | loss 0.0247 | 3.66 s/step | 1.32 h
+step   1350 | loss 0.0284 | 3.65 s/step | 1.37 h
+step   1400 | loss 0.0316 | 3.63 s/step | 1.41 h
+step   1450 | loss 0.0272 | 3.62 s/step | 1.46 h
+step   1500 | loss 0.0279 | 3.61 s/step | 1.50 h
+   eval loss 0.0929
+step   1550 | loss 0.0287 | 3.68 s/step | 1.59 h
+step   1600 | loss 0.0310 | 3.67 s/step | 1.63 h
+step   1650 | loss 0.0211 | 3.66 s/step | 1.68 h
+step   1700 | loss 0.0276 | 3.64 s/step | 1.72 h
+step   1750 | loss 0.0229 | 3.63 s/step | 1.77 h
+   eval loss 0.0926
+step   1800 | loss 0.0230 | 3.67 s/step | 1.83 h
+step   1850 | loss 0.0298 | 3.66 s/step | 1.88 h
+step   1900 | loss 0.0313 | 3.65 s/step | 1.92 h
+step   1950 | loss 0.0265 | 3.64 s/step | 1.97 h
+step   2000 | loss 0.0307 | 3.63 s/step | 2.02 h
+   eval loss 0.0924
+step   2050 | loss 0.0281 | 3.68 s/step | 2.10 h
+step   2100 | loss 0.0292 | 3.67 s/step | 2.14 h
+step   2150 | loss 0.0213 | 3.67 s/step | 2.19 h
+step   2200 | loss 0.0286 | 3.66 s/step | 2.23 h
+step   2250 | loss 0.0252 | 3.65 s/step | 2.28 h
+   eval loss 0.0920
+step   2300 | loss 0.0236 | 3.67 s/step | 2.35 h
+step   2350 | loss 0.0282 | 3.67 s/step | 2.39 h
+step   2400 | loss 0.0317 | 3.66 s/step | 2.44 h
+step   2450 | loss 0.0270 | 3.65 s/step | 2.48 h
+step   2500 | loss 0.0293 | 3.64 s/step | 2.53 h
+   eval loss 0.0918
+step   2550 | loss 0.0296 | 3.69 s/step | 2.61 h
+step   2600 | loss 0.0307 | 3.68 s/step | 2.66 h
+step   2650 | loss 0.0220 | 3.67 s/step | 2.70 h
+step   2700 | loss 0.0275 | 3.66 s/step | 2.75 h
+step   2750 | loss 0.0230 | 3.66 s/step | 2.79 h
+   eval loss 0.0917
+step   2800 | loss 0.0236 | 3.68 s/step | 2.86 h
+step   2850 | loss 0.0281 | 3.67 s/step | 2.91 h
+step   2900 | loss 0.0305 | 3.67 s/step | 2.95 h
+step   2950 | loss 0.0265 | 3.66 s/step | 3.00 h
+step   3000 | loss 0.0308 | 3.65 s/step | 3.04 h
+   eval loss 0.0916
+step   3050 | loss 0.0283 | 3.69 s/step | 3.13 h
+step   3100 | loss 0.0293 | 3.68 s/step | 3.17 h
+step   3150 | loss 0.0205 | 3.68 s/step | 3.22 h
+step   3200 | loss 0.0278 | 3.67 s/step | 3.26 h
+step   3250 | loss 0.0225 | 3.67 s/step | 3.31 h
+   eval loss 0.0916
+step   3300 | loss 0.0244 | 3.68 s/step | 3.38 h
+step   3350 | loss 0.0281 | 3.68 s/step | 3.42 h
+step   3400 | loss 0.0297 | 3.67 s/step | 3.47 h
+step   3450 | loss 0.0260 | 3.67 s/step | 3.51 h
+step   3500 | loss 0.0308 | 3.66 s/step | 3.56 h
+   eval loss 0.0912
+step   3550 | loss 0.0283 | 3.69 s/step | 3.64 h
+step   3600 | loss 0.0289 | 3.69 s/step | 3.69 h
+step   3650 | loss 0.0212 | 3.68 s/step | 3.73 h
+step   3700 | loss 0.0266 | 3.68 s/step | 3.78 h
+step   3750 | loss 0.0205 | 3.67 s/step | 3.82 h
+   eval loss 0.0909
+step   3800 | loss 0.0240 | 3.69 s/step | 3.89 h
+step   3850 | loss 0.0290 | 3.68 s/step | 3.94 h
+step   3900 | loss 0.0304 | 3.68 s/step | 3.98 h
+step   3950 | loss 0.0272 | 3.67 s/step | 4.03 h
+step   4000 | loss 0.0278 | 3.66 s/step | 4.07 h
+   eval loss 0.0911
+step   4050 | loss 0.0289 | 3.69 s/step | 4.16 h
+step   4100 | loss 0.0296 | 3.69 s/step | 4.20 h
+step   4150 | loss 0.0207 | 3.68 s/step | 4.25 h
+step   4200 | loss 0.0255 | 3.68 s/step | 4.29 h
+step   4250 | loss 0.0226 | 3.67 s/step | 4.34 h
+   eval loss 0.0909
+step   4300 | loss 0.0228 | 3.69 s/step | 4.41 h
+step   4350 | loss 0.0272 | 3.68 s/step | 4.45 h
+step   4400 | loss 0.0319 | 3.68 s/step | 4.50 h
+step   4450 | loss 0.0274 | 3.67 s/step | 4.54 h
+step   4500 | loss 0.0298 | 3.67 s/step | 4.59 h
+   eval loss 0.0910
+step   4550 | loss 0.0291 | 3.69 s/step | 4.67 h
+step   4600 | loss 0.0296 | 3.69 s/step | 4.71 h
+step   4650 | loss 0.0209 | 3.69 s/step | 4.76 h
+step   4700 | loss 0.0259 | 3.68 s/step | 4.81 h
+step   4750 | loss 0.0233 | 3.68 s/step | 4.85 h
+   eval loss 0.0908
+step   4800 | loss 0.0229 | 3.69 s/step | 4.92 h
+step   4850 | loss 0.0277 | 3.68 s/step | 4.96 h
+step   4900 | loss 0.0305 | 3.68 s/step | 5.01 h
+step   4950 | loss 0.0256 | 3.68 s/step | 5.05 h
+step   5000 | loss 0.0293 | 3.67 s/step | 5.10 h
+   eval loss 0.0909
+step   5050 | loss 0.0280 | 3.70 s/step | 5.18 h
+step   5100 | loss 0.0288 | 3.69 s/step | 5.23 h
+step   5150 | loss 0.0209 | 3.69 s/step | 5.27 h
+step   5200 | loss 0.0257 | 3.68 s/step | 5.32 h
+step   5250 | loss 0.0217 | 3.68 s/step | 5.36 h
+   eval loss 0.0907
+step   5300 | loss 0.0231 | 3.69 s/step | 5.43 h
+step   5350 | loss 0.0271 | 3.69 s/step | 5.48 h
+step   5400 | loss 0.0295 | 3.68 s/step | 5.52 h
+step   5450 | loss 0.0260 | 3.68 s/step | 5.57 h
+step   5500 | loss 0.0285 | 3.67 s/step | 5.61 h
+   eval loss 0.0906
+step   5550 | loss 0.0286 | 3.70 s/step | 5.70 h
+step   5600 | loss 0.0298 | 3.69 s/step | 5.74 h
+step   5650 | loss 0.0197 | 3.69 s/step | 5.79 h
+step   5700 | loss 0.0278 | 3.68 s/step | 5.83 h
+step   5750 | loss 0.0223 | 3.68 s/step | 5.88 h
+   eval loss 0.0905
+step   5800 | loss 0.0228 | 3.69 s/step | 5.95 h
+step   5850 | loss 0.0279 | 3.69 s/step | 5.99 h
+step   5900 | loss 0.0311 | 3.68 s/step | 6.04 h
+step   5950 | loss 0.0265 | 3.68 s/step | 6.08 h
+step   6000 | loss 0.0299 | 3.68 s/step | 6.13 h
+   eval loss 0.0905
+step   6050 | loss 0.0277 | 3.70 s/step | 6.21 h
+step   6100 | loss 0.0301 | 3.69 s/step | 6.26 h
+step   6150 | loss 0.0208 | 3.69 s/step | 6.30 h
+step   6200 | loss 0.0275 | 3.69 s/step | 6.35 h
+step   6250 | loss 0.0217 | 3.68 s/step | 6.39 h
+   eval loss 0.0905
+step   6300 | loss 0.0230 | 3.69 s/step | 6.46 h
+step   6350 | loss 0.0274 | 3.69 s/step | 6.51 h
+step   6400 | loss 0.0302 | 3.69 s/step | 6.55 h
+step   6450 | loss 0.0258 | 3.68 s/step | 6.60 h
+step   6500 | loss 0.0279 | 3.68 s/step | 6.64 h
+   eval loss 0.0904
+step   6550 | loss 0.0282 | 3.70 s/step | 6.73 h
+step   6600 | loss 0.0293 | 3.69 s/step | 6.77 h
+step   6650 | loss 0.0196 | 3.69 s/step | 6.82 h
+step   6700 | loss 0.0263 | 3.69 s/step | 6.86 h
+step   6750 | loss 0.0235 | 3.68 s/step | 6.91 h
+   eval loss 0.0903
+step   6800 | loss 0.0233 | 3.69 s/step | 6.98 h
+   eval loss 0.0902
+FINISHED 'main': 6825 steps, 27,300 images, 7.00 h

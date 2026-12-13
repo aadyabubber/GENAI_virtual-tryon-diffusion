@@ -1,0 +1,7 @@
+# Model weights and big files stay off GitHub (100 MB limit)
+*.safetensors
+*.pt
+*.ckpt
+*.zip
+__pycache__/
+.ipynb_checkpoints/

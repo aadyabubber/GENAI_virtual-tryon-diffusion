@@ -6,9 +6,12 @@ I taught **Stable Diffusion inpainting** to do **virtual try-on**: give it a pho
 
 Then I added a **text-to-garment designer**: type *"pink cable knit sweater"*, **SDXL-Turbo** designs 4 brand-new tops in about 3 seconds, and the try-on model puts the one you pick on a person. Everything runs in one **Gradio** web app.
 
-[![Demo video: design a top with words, then try it on](assets/poster.jpg)](assets/demo.mp4)
+## Demo video
 
-*Click the picture to watch the 2.5-minute demo (recorded live from the app running on a Kaggle T4).*
+https://github.com/user-attachments/assets/f4ef0359-f949-415f-a2ad-2cf48554e142
+
+
+
 
 > **Live demo:** a Hugging Face Space is **coming soon**. Until then, the demo notebook below starts the same app on a free Kaggle GPU in about 20 minutes.
 

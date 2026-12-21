@@ -1,0 +1,7 @@
+# Send Docker ONLY what the image needs (everything else: notebooks, videos, results stays out).
+*
+!hf_space/
+hf_space/examples/
+**/__pycache__/
+**/*.pyc
+**/*.safetensors

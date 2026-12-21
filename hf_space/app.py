@@ -101,17 +101,27 @@ def prepare_examples():
 
 
 # ---------------------------------------------------------------- 2. weights
+WEIGHTS_REPO = os.environ.get("WEIGHTS_REPO", "")     # e.g. "your-hf-name/virtual-tryon-weights" (a Hugging Face model repo)
+
+
 def find_weights():
-    """Your two files: weights/main.safetensors and weights/safety.safetensors. To be forgiving, ANY .safetensors
-    file in the Space whose path says 'main' or 'safety' is accepted (e.g. if the upload flattened the folder)."""
+    """Your two files, main.safetensors and safety.safetensors, are looked for in two places:
+    1. inside this folder (any .safetensors whose path says 'main' or 'safety', e.g. weights/main.safetensors);
+    2. otherwise, downloaded from the model repo named in the WEIGHTS_REPO setting.
+    Keeping the weights in their own model repo means the code (GitHub -> Space) and the weights (Hugging Face)
+    travel separately: GitHub refuses files over 100 MB, and the Docker image doesn't need them baked in."""
     files = sorted(glob.glob(os.path.join(HERE, "**", "*.safetensors"), recursive=True))
     w = {}
     for run in ("main", "safety"):
         hits = [f for f in files if run in os.path.relpath(f, HERE).lower()]
-        if not hits:
-            raise FileNotFoundError(f"Missing your '{run}' weights: upload them as weights/{run}.safetensors "
+        if hits:
+            w[run] = hits[0]
+        elif WEIGHTS_REPO:
+            w[run] = hf_hub_download(WEIGHTS_REPO, f"{run}.safetensors")
+        else:
+            raise FileNotFoundError(f"Missing your '{run}' weights: set WEIGHTS_REPO to the model repo that holds "
+                                    f"{run}.safetensors, or put the file at weights/{run}.safetensors "
                                     f"(found: {[os.path.relpath(f, HERE) for f in files]})")
-        w[run] = hits[0]
     w["catvton"] = hf_hub_download(V.CATVTON_REPO, f"{V.CATVTON_SUBFOLDER}/attention/model.safetensors")
     for k, p in w.items():
         print(f"found {k:8s} {p}")
@@ -173,4 +183,6 @@ with gr.Blocks(title="Virtual try-on (CatVTON-style, trained on VITON-HD)") as d
 demo.go, demo.design = app.go, getattr(app, "design", None)    # handles for the offline test
 
 if __name__ == "__main__":
+    # On a Space this is all it needs. In Docker, GRADIO_SERVER_NAME=0.0.0.0 (set in the Dockerfile) makes the page
+    # reachable from outside the container; Gradio reads that setting by itself.
     demo.queue(max_size=20).launch(allowed_paths=[EXAMPLES])

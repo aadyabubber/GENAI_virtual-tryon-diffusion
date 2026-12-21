@@ -1,0 +1,5 @@
+# What CI installs to run the tests (PyTorch is installed separately, CPU-only, to keep it small).
+-r hf_space/requirements.txt
+gradio==6.33.0
+pytest==9.2.0
+ruff==0.17.8

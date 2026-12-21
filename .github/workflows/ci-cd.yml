@@ -1,0 +1,109 @@
+# ===== CI/CD pipeline =====
+# CI (Continuous Integration) = every push / pull request: a robot checks the code (lint + tests + Docker build).
+# CD (Continuous Delivery/Deployment) = when the checks pass on main, the robot ships it:
+#     - the Hugging Face Space gets the new hf_space/ code (on every push to main)
+#     - a Docker image is published to GitHub Container Registry (when you push a version tag like v1.0.0)
+# Jobs run in this order:  lint -> test -> docker  and  test -> deploy-space
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:          # adds a "Run workflow" button on the Actions tab
+
+concurrency:                  # a newer push cancels an older run of the same branch
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read              # least privilege: jobs only get more when they need it
+
+env:
+  GRADIO_ANALYTICS_ENABLED: "False"
+  TORCH_CPU_INDEX: https://download.pytorch.org/whl/cpu
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.17.8
+      - run: ruff check .
+
+  test:
+    name: Unit + smoke tests (CPU, tiny models)
+    needs: lint
+    runs-on: ubuntu-latest
+    env:
+      HF_HUB_OFFLINE: "1"     # proves the tests never download anything
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install CPU PyTorch (small) then the rest
+        run: |
+          pip install --index-url "$TORCH_CPU_INDEX" "$(grep '^torch==' hf_space/requirements.txt)"
+          pip install -r requirements-dev.txt
+      - run: pytest -v
+
+  docker:
+    name: Docker build + test inside the container
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write         # needed only to publish to ghcr.io
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build a CPU image (small, for testing)
+        run: docker build --build-arg TORCH_INDEX_URL="$TORCH_CPU_INDEX" -t virtual-tryon:test .
+      - name: Run the tests INSIDE the container
+        run: |
+          docker run --rm -e HF_HUB_OFFLINE=1 -v "$PWD/tests:/home/app/tests:ro" -v "$PWD/pyproject.toml:/home/app/pyproject.toml:ro" \
+            virtual-tryon:test sh -c "pip install --user -q pytest==9.2.0 && cd /home/app && python -m pytest -q tests"
+
+      # ---------- CD part: publish the real (GPU) image, only for version tags or a manual run
+      - name: Free disk space for the GPU image
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && docker system prune -af
+      - name: Build and push to GitHub Container Registry
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # GitHub creates this token for every run; nothing to set up
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"      # registry names must be lowercase
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -t "$IMAGE:latest" -t "$IMAGE:${GITHUB_REF_NAME//\//-}" \
+            --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" .
+          docker push --all-tags "$IMAGE"
+          echo "Published $IMAGE (tags: latest, ${GITHUB_REF_NAME//\//-})" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-space:
+    name: Deploy to Hugging Face Space
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.HF_SPACE != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: huggingface
+      url: https://huggingface.co/spaces/${{ vars.HF_SPACE }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install huggingface_hub==2.8.0
+      - name: Upload hf_space/ to the Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+          WEIGHTS_REPO: ${{ vars.WEIGHTS_REPO }}
+        run: python scripts/deploy_space.py

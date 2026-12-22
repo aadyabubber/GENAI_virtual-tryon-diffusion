@@ -1,0 +1,13 @@
+# Settings for the tools CI runs (ruff = linter, pytest = tests).
+[tool.ruff]
+line-length = 130
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+# Start with the rules that catch real bugs: syntax errors (E9), broken comparisons (F63),
+# misplaced statements (F7) and undefined names (F82). Tighten later, one rule family at a time.
+select = ["E9", "F63", "F7", "F82"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"

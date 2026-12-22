@@ -1,6 +1,8 @@
 # Virtual Try-On with Diffusion: design a top with words, then dress a person in it
 
-**Generative AI · Computer Vision · Diffusion models · PyTorch · Hugging Face diffusers · Gradio**
+**Generative AI · Computer Vision · Diffusion models · PyTorch · Hugging Face diffusers · Gradio · Docker · GitHub Actions CI/CD**
+
+[![CI/CD](https://github.com/aadyabubber/GENAI_virtual-tryon-diffusion/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/aadyabubber/GENAI_virtual-tryon-diffusion/actions/workflows/ci-cd.yml)
 
 I taught **Stable Diffusion inpainting** to do **virtual try-on**: give it a photo of a person and a product photo of a garment, and it paints the person wearing that garment. I wrote the training loop myself, trained the model on a **free Kaggle T4 GPU**, and scored it fairly against the published **CatVTON** model with four standard metrics (SSIM, LPIPS, FID, KID).
 
@@ -161,7 +163,7 @@ A **Gradio** app ([`src/demo_app.py`](src/demo_app.py)) with:
 - **Settings:** denoising steps (10 to 50), guidance (1 to 5), seed, and **"keep the rest of the photo"**, which pastes the original photo back outside a softly blurred mask so faces and backgrounds stay sharp: `final = mask × generated + (1 − mask) × original`.
 - **Fast model switching:** the three models differ only in their 80 attention tensors, so switching swaps those (about 1 second) instead of reloading 860M parameters.
 
-The [`hf_space/`](hf_space/) folder holds a ready-to-deploy **Hugging Face ZeroGPU Space** version of the same app (bf16, GPU borrowed only while a button runs). The model weights are not in this repo because of GitHub's file-size limit; they will be hosted with the Space. **Live link: coming soon.**
+The [`hf_space/`](hf_space/) folder holds a ready-to-deploy **Hugging Face ZeroGPU Space** version of the same app (bf16, GPU borrowed only while a button runs). The model weights are not in this repo because of GitHub's file-size limit; they live in a separate Hugging Face model repo that the app downloads from (set by `WEIGHTS_REPO`). **Live link: coming soon.**
 
 ---
 
@@ -272,6 +274,10 @@ GENAI_virtual-tryon-diffusion/
 │   ├── demo_app.py            Gradio app
 │   └── garment_gen.py         SDXL-Turbo text-to-garment designer
 ├── hf_space/                  ← Hugging Face Space version (weights hosted separately)
+├── tests/                     ← fast CPU tests with tiny models (run by CI on every push)
+├── scripts/deploy_space.py    ← CD step: uploads hf_space/ to the Hugging Face Space
+├── Dockerfile                 ← the same app as a container that runs anywhere
+└── .github/workflows/ci-cd.yml ← the CI/CD pipeline (GitHub Actions)
 └── results/                   ← score tables, per-image scores, training logs
 ```
 
@@ -287,6 +293,32 @@ Everything runs on **free Kaggle GPUs** (Accelerator: **GPU T4 x2**, Internet: *
 2. [`notebooks/day2_kaggle_training.ipynb`](notebooks/day2_kaggle_training.ipynb): **Save & Run All** in the background (about 8.5 hours).
 3. [`notebooks/day3_kaggle_eval.ipynb`](notebooks/day3_kaggle_eval.ipynb): attach the Day 2 notebook's output, **Save & Run All** (a few hours; it resumes if stopped).
 4. [`notebooks/day4_text_to_garment_demo.ipynb`](notebooks/day4_text_to_garment_demo.ipynb): attach the Day 2 output, **Run All** in the editor, open the `gradio.live` link it prints. Stop the session when you're done.
+
+---
+
+## CI/CD and Docker
+
+Every push runs a **GitHub Actions** pipeline ([`ci-cd.yml`](.github/workflows/ci-cd.yml)):
+
+| Stage | When | What it does |
+| --- | --- | --- |
+| **Lint** | every push / pull request | `ruff` checks for syntax errors and undefined names |
+| **Test** | after lint passes | `pytest` on CPU with tiny random models and a fake VITON-HD zip: helper functions, weight save/load, the whole Gradio app answering over HTTP. Runs offline in under a minute. |
+| **Docker** | after tests pass | builds the image and runs the same tests **inside the container** |
+| **Deploy (CD)** | push to `main` | uploads `hf_space/` to the Hugging Face ZeroGPU Space with `huggingface_hub` |
+| **Release (CD)** | version tag `v*` | builds the GPU image and publishes it to GitHub Container Registry (`ghcr.io`) |
+
+**Run it with Docker** on any machine with an NVIDIA GPU (needs the NVIDIA Container Toolkit):
+
+```bash
+docker run --gpus all -p 7860:7860 \
+  -e WEIGHTS_REPO=<hf-user>/virtual-tryon-weights \
+  -v hf-cache:/home/app/.cache/huggingface \
+  ghcr.io/aadyabubber/genai_virtual-tryon-diffusion:latest
+# then open http://localhost:7860
+```
+
+The Space itself is a Gradio-SDK Space, not a Docker Space, because Hugging Face's free ZeroGPU works only with the Gradio SDK.
 
 ---
 

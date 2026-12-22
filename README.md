@@ -15,8 +15,7 @@ https://github.com/user-attachments/assets/f4ef0359-f949-415f-a2ad-2cf48554e142
 
 
 
-> **Live demo:** a Hugging Face Space is **coming soon**. Until then, the demo notebook below starts the same app on a free Kaggle GPU in about 20 minutes.
-
+> > **Live demo:** [try it on Hugging Face](https://huggingface.co/spaces/abubber/virtual-tryon-diffusion). You can also run the same app from the demo notebook below on a free Kaggle GPU.
 ---
 
 ## Contents
@@ -163,7 +162,7 @@ A **Gradio** app ([`src/demo_app.py`](src/demo_app.py)) with:
 - **Settings:** denoising steps (10 to 50), guidance (1 to 5), seed, and **"keep the rest of the photo"**, which pastes the original photo back outside a softly blurred mask so faces and backgrounds stay sharp: `final = mask × generated + (1 − mask) × original`.
 - **Fast model switching:** the three models differ only in their 80 attention tensors, so switching swaps those (about 1 second) instead of reloading 860M parameters.
 
-The [`hf_space/`](hf_space/) folder holds a ready-to-deploy **Hugging Face ZeroGPU Space** version of the same app (bf16, GPU borrowed only while a button runs). The model weights are not in this repo because of GitHub's file-size limit; they live in a separate Hugging Face model repo that the app downloads from (set by `WEIGHTS_REPO`). **Live link: coming soon.**
+The [`hf_space/`](hf_space/) folder holds a ready-to-deploy **Hugging Face ZeroGPU Space** version of the same app (bf16, GPU borrowed only while a button runs). **Live link:** https://huggingface.co/spaces/abubber/virtual-tryon-diffusion
 
 ---
 

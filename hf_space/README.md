@@ -33,3 +33,5 @@ Pick a person and a garment (or describe a new top in words), press **Try it on*
 **Known limits:** tops only (VITON-HD is upper-body); uploaded photos need a hand-painted mask; my model sometimes invents prints or sleeves on plain dark tops.
 
 Runs on Hugging Face **ZeroGPU** (a GPU is borrowed only while a button is running).
+
+The trained weights are downloaded from the model repo named in the Space variable `WEIGHTS_REPO`. This Space is updated automatically from GitHub by a CI/CD pipeline.
